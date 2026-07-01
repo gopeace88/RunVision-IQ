@@ -100,6 +100,17 @@ module ILensProtocol {
         return createMetricPacket(VELOCITY, speedKmh);
     }
 
+    //! 러닝 페이스 → 글래스 표시용 역산. **러닝 전송에서만 호출**(자전거 speed×60엔 쓰지 말 것).
+    //! 글래스는 받은 값을 ÷60 하여 소수 2자리로 표시 → 그대로 초를 보내면 5:57(357)이 5.95로
+    //! 표시돼 "분.초"로 오해된다. 보낼값 = round(분×60 + 초×0.6) → 글래스 표시 = 보낼값/60 ≈ M.SS.
+    //! 예) 5:57 → 334 → 글래스 5.57. ±1초 오차 가능(수용). 0/음수는 0.
+    function encodePaceForGlass(paceSeconds as Lang.Number) as Lang.Number {
+        if (paceSeconds <= 0) { return 0; }
+        var m = paceSeconds / 60;
+        var s = paceSeconds % 60;
+        return (m * 60 + s * 0.6 + 0.5).toNumber();
+    }
+
     //! Create Distance packet (meters)
     //! @param distanceMeters Distance in meters (UINT32)
     //! @return ByteArray 5-byte packet

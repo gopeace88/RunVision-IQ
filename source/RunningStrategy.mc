@@ -23,7 +23,8 @@ class RunningStrategy extends MetricStrategy {
         var packets = [] as Lang.Array<Lang.ByteArray>;
         packets.add(ILensProtocol.createExerciseTimePacket(values.elapsedSeconds));
         if (values.speedValid) {
-            packets.add(ILensProtocol.createVelocityPacket(values.paceSeconds));
+            // 글래스 표시 역산(러닝 전용) — 글래스가 값÷60 소수2자리 표시 → "분.초"로 보이게
+            packets.add(ILensProtocol.createVelocityPacket(ILensProtocol.encodePaceForGlass(values.paceSeconds)));
         }
         if (values.hrValid) {
             packets.add(ILensProtocol.createHeartRatePacket(values.hr));
